@@ -2,37 +2,53 @@
 
 {% block content %}
 
-<div class="alert {% if 'NCF' in metode %}alert-success{% else %}alert-info{% endif %} shadow-sm">
-    <i class="fas fa-robot"></i> <strong>Algoritma Aktif:</strong> {{ metode }}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card bg-white shadow-sm border-0 rounded-4 overflow-hidden">
+            <div class="card-body p-5 text-center bg-light position-relative">
+                <h1 class="fw-bold text-primary mb-2">Jelajahi Produk UMKM Terbaik</h1>
+                <p class="text-muted mb-4">Rekomendasi cerdas yang disesuaikan dengan selera Anda.</p>
+                
+                <div class="d-inline-flex align-items-center px-4 py-2 rounded-pill shadow-sm 
+                    {% if 'NCF' in metode %}bg-success text-white{% else %}bg-primary text-white{% endif %}">
+                    <i class="fas {% if 'NCF' in metode %}fa-brain{% else %}fa-compass{% endif %} me-2"></i>
+                    <small class="fw-bold">{{ metode }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 {% if rekomendasi %}
 <div class="mb-5">
-    <h3 class="mb-3 border-bottom pb-2 text-primary">
-        <i class="fas fa-star"></i> Rekomendasi Khusus Untukmu
-    </h3>
-    <div class="row row-cols-1 row-cols-md-4 g-4">
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-warning rounded-circle me-2" style="width: 10px; height: 10px;"></div>
+        <h4 class="fw-bold mb-0">Rekomendasi Untukmu</h4>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
         {% for p in rekomendasi %}
         <div class="col">
-            <div class="card h-100 card-produk shadow-sm border-primary">
-                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 150px;">
-                    <i class="fas fa-image fa-3x"></i>
-                </div>
-                <div class="card-body">
-                    <h5 class="card-title text-truncate">{{ p.nama_produk }}</h5>
-                    <p class="text-muted small mb-1">{{ p.umkm.nama_umkm }}</p>
-                    <h6 class="text-danger fw-bold">Rp {{ p.harga|floatformat:0 }}</h6>
-                    <span class="badge bg-warning text-dark">{{ p.kategori.nama_kategori }}</span>
-                </div>
-                <div class="card-footer bg-white border-top-0">
-                    <form action="{% url 'beri_rating' p.id %}" method="POST" class="d-flex gap-2">
+            <div class="card h-100 card-hover shadow-sm">
+                <a href="{% url 'detail_produk' p.id %}" class="text-decoration-none text-dark">
+                    <div class="img-placeholder text-secondary">
+                        <i class="fas fa-store fa-3x"></i>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-info bg-opacity-10 text-info mb-2">{{ p.kategori.nama_kategori }}</span>
+                        <h6 class="card-title fw-bold text-truncate">{{ p.nama_produk }}</h6>
+                        <p class="text-muted small mb-1"><i class="fas fa-shop me-1"></i> {{ p.umkm.nama_umkm }}</p>
+                        <h5 class="text-primary fw-bold mt-2">Rp {{ p.harga|floatformat:0 }}</h5>
+                    </div>
+                </a>
+                
+                <div class="card-footer bg-white border-top-0 pb-3">
+                    <form action="{% url 'beri_rating' p.id %}" method="POST" class="d-grid">
                         {% csrf_token %}
-                        <select name="nilai" class="form-select form-select-sm">
-                            <option value="5">⭐⭐⭐⭐⭐</option>
-                            <option value="4">⭐⭐⭐⭐</option>
-                            <option value="3">⭐⭐⭐</option>
-                        </select>
-                        <button type="submit" class="btn btn-sm btn-primary">Rate</button>
+                        <input type="hidden" name="nilai" value="5">
+                        <button type="submit" class="btn btn-outline-primary btn-sm rounded-pill">
+                            <i class="far fa-star me-1"></i> Suka Produk Ini
+                        </button>
                     </form>
                 </div>
             </div>
@@ -43,29 +59,27 @@
 {% endif %}
 
 <div>
-    <h4 class="mb-3 text-secondary">Katalog Produk Lainnya</h4>
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+        <h4 class="fw-bold mb-0 text-secondary">Semua Katalog</h4>
+        <span class="badge bg-secondary rounded-pill">{{ katalog.count }} Produk</span>
+    </div>
+
     <div class="row row-cols-2 row-cols-md-5 g-3">
         {% for p in katalog %}
         <div class="col">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body p-3">
-                    <h6 class="card-title text-truncate mb-1">{{ p.nama_produk }}</h6>
-                    <small class="text-muted d-block mb-2">{{ p.umkm.nama_umkm }}</small>
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold text-dark small">Rp {{ p.harga|floatformat:0 }}</span>
-                        <form action="{% url 'beri_rating' p.id %}" method="POST">
-                            {% csrf_token %}
-                            <input type="hidden" name="nilai" value="5">
-                            <button type="submit" class="btn btn-outline-warning btn-sm" title="Suka (5 Bintang)">
-                                <i class="fas fa-heart"></i>
-                            </button>
-                        </form>
+            <div class="card h-100 card-hover shadow-sm border-0 bg-white">
+                <a href="{% url 'detail_produk' p.id %}" class="text-decoration-none text-dark">
+                    <div class="img-placeholder" style="height: 120px; font-size: 1.5rem;">
+                        <i class="fas fa-shopping-bag"></i>
                     </div>
-                </div>
+                    <div class="card-body p-3">
+                        <h6 class="card-title text-truncate mb-1" style="font-size: 0.9rem;">{{ p.nama_produk }}</h6>
+                        <div class="text-danger fw-bold small">Rp {{ p.harga|floatformat:0 }}</div>
+                    </div>
+                </a>
             </div>
         </div>
         {% endfor %}
     </div>
 </div>
-
 {% endblock %}

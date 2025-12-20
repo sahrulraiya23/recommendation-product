@@ -1,27 +1,23 @@
-"""
-URL configuration for skripsi_config project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
-from core.views import halaman_rekomendasi,halaman_pilih_minat,beri_rating # Impor fungsi tampilanmu
+from django.contrib.auth import views as auth_views # Import bawaan Django
+from core.views import (
+    halaman_rekomendasi, halaman_pilih_minat, beri_rating, 
+    detail_produk, register_view # Kita akan buat fungsi register_view
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    
+    # 1. Jalur Auth (Login/Logout/Register)
+    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+    path('register/', register_view, name='register'),
+
+    # 2. Jalur Aplikasi Utama
+    path('', halaman_rekomendasi, name='home'), # Kalau buka web kosong, langsung ke rekomendasi
     path('rekomendasi/', halaman_rekomendasi, name='rekomendasi'),
     path('pilih-minat/', halaman_pilih_minat, name='pilih_minat'),
-
     path('rate/<int:produk_id>/', beri_rating, name='beri_rating'),
+    path('produk/<int:pk>/', detail_produk, name='detail_produk'),
 ]

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'rekomendasi' %}" class="text-decoration-none">Beranda</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ produk.nama_produk }}</li>
+  </ol>
+</nav>
+
+<div class="row g-5">
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="bg-light d-flex align-items-center justify-content-center text-secondary" style="height: 400px;">
+                <i class="fas fa-camera fa-5x opacity-25"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill">
+            <i class="fas fa-tag me-1"></i> {{ produk.kategori.nama_kategori }}
+        </span>
+        <h1 class="fw-bold mb-2">{{ produk.nama_produk }}</h1>
+        <div class="d-flex align-items-center mb-3">
+            <div class="text-warning small me-2">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+            </div>
+            <span class="text-muted small">({{ ulasan.count }} Ulasan)</span>
+        </div>
+
+        <h2 class="text-primary fw-bold mb-4">Rp {{ produk.harga|floatformat:0 }}</h2>
+
+        <div class="p-4 bg-white rounded-4 shadow-sm border mb-4">
+            <h6 class="fw-bold text-dark mb-3">Penjual</h6>
+            <div class="d-flex align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0">{{ produk.umkm.nama_umkm }}</h6>
+                    <small class="text-muted">Bergabung sejak 2024</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-primary border-opacity-25 bg-primary bg-opacity-10 rounded-4">
+            <div class="card-body">
+                <h5 class="card-title fw-bold mb-3">Berikan Penilaian Anda</h5>
+                <form action="{% url 'beri_rating' produk.id %}" method="POST">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <select name="nilai" class="form-select border-primary" required>
+                            <option value="" selected disabled>Pilih Bintang...</option>
+                            <option value="5">⭐⭐⭐⭐⭐ - Sangat Puas</option>
+                            <option value="4">⭐⭐⭐⭐ - Bagus</option>
+                            <option value="3">⭐⭐⭐ - Biasa Saja</option>
+                            <option value="2">⭐⭐ - Kurang</option>
+                            <option value="1">⭐ - Buruk</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-paper-plane me-2"></i> Kirim
+                        </button>
+                    </div>
+                </form>
+                {% if rating_saya %}
+                    <div class="mt-2 text-success small">
+                        <i class="fas fa-check-circle"></i> Anda memberikan rating <b>{{ rating_saya }}</b> untuk produk ini.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h4 class="fw-bold mb-4 border-bottom pb-3">Ulasan Pembeli</h4>
+        
+        <div class="row g-3">
+            {% for u in ulasan %}
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle p-2 me-2">
+                                    <i class="fas fa-user text-secondary"></i>
+                                </div>
+                                <span class="fw-bold small">{{ u.pengguna.username }}</span>
+                            </div>
+                            <span class="text-warning small">
+                                {% if u.rating >= 1 %}<i class="fas fa-star"></i>{% endif %}
+                                {% if u.rating >= 2 %}<i class="fas fa-star"></i>{% endif %}
+                                {% if u.rating >= 3 %}<i class="fas fa-star"></i>{% endif %}
+                                {% if u.rating >= 4 %}<i class="fas fa-star"></i>{% endif %}
+                                {% if u.rating == 5 %}<i class="fas fa-star"></i>{% endif %}
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-0 ms-1">"{{ u.ulasan|default:'Pengguna memberikan rating.' }}"</p>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12 text-center py-5 text-muted">
+                    <i class="far fa-comment-dots fa-3x mb-3"></i>
+                    <p>Belum ada ulasan. Jadilah yang pertama menilai!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

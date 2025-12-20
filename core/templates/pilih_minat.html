@@ -1,34 +1,36 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row justify-content-center mt-5">
-    <div class="col-md-6">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="fas fa-compass"></i> Tentukan Minatmu</h4>
-            </div>
-            <div class="card-body">
-                <p class="lead">Halo, <b>{{ user.username }}</b>! Agar kami bisa memberikan rekomendasi terbaik, apa yang kamu cari?</p>
-                
-                <form method="POST">
-                    {% csrf_token %}
-                    <div class="list-group mb-4">
-                        {% for k in kategori_list %}
-                        <label class="list-group-item d-flex gap-3">
-                            <input class="form-check-input flex-shrink-0" type="checkbox" name="minat" value="{{ k.id }}" style="font-size: 1.3em;">
-                            <span class="pt-1 form-checked-content">
-                                <strong>{{ k.nama_kategori }}</strong>
-                                <small class="d-block text-muted">Produk lokal asli Kendari</small>
-                            </span>
-                        </label>
-                        {% endfor %}
-                    </div>
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">Simpan & Mulai Jelajah</button>
-                    </div>
-                </form>
-            </div>
+<div class="row justify-content-center align-items-center py-5">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-primary">Selamat Datang! 👋</h1>
+            <p class="lead text-muted">Bantu kami mengenali selera Anda. Apa kategori produk yang paling Anda minati saat ini?</p>
         </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="row row-cols-1 row-cols-md-3 g-3 mb-5">
+                {% for k in kategori_list %}
+                <div class="col">
+                    <input type="checkbox" class="btn-check" name="minat" id="cat_{{ k.id }}" value="{{ k.id }}" autocomplete="off">
+                    <label class="btn btn-outline-primary d-flex flex-column align-items-center justify-content-center p-4 h-100 rounded-4 shadow-sm w-100" for="cat_{{ k.id }}">
+                        <i class="fas fa-check-circle mb-2 fs-4"></i>
+                        <span class="fw-bold fs-5">{{ k.nama_kategori }}</span>
+                        <small class="text-muted mt-1">Pilih ini</small>
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center d-grid gap-2 col-md-6 mx-auto">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow">
+                    Simpan & Mulai Jelajah <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <small class="text-muted mt-2">Anda bisa mengubah ini kapan saja nanti.</small>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}
